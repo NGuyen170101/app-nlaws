@@ -2,6 +2,11 @@
 <resources>
     <color name="nlaws_primary">#1D4ED8</color>
     <color name="nlaws_primary_dark">#070B14</color>
-    <color name="nlaws_surface">#FFFFFF</color>
+    <color name="nlaws_blue">#1D4ED8</color>
+    <color name="nlaws_navy">#0F172A</color>
+    <color name="nlaws_surface">#F8FAFC</color>
+    <color name="nlaws_white">#FFFFFF</color>
+    <color name="nlaws_text">#0F172A</color>
+    <color name="nlaws_muted">#64748B</color>
     <color name="nlaws_splash_bg">#070B14</color>
 </resources>
