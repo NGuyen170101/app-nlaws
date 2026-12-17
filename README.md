@@ -1,18 +1,12 @@
 # NLaws Android App (`site.nnetwork.nlaws`)
 
-Ứng dụng Android chính thức cho nền tảng **NLaws** (`https://nlaws.nnetwork.site`).
+Ứng dụng Android chính thức cho nền tảng tra cứu & nghiên cứu pháp luật **NLaws** (`https://nlaws.nnetwork.site`) thuộc hệ sinh thái **NNetwork**.
 
-## Tính năng tích hợp sẵn
-- Mở toàn màn hình không thanh địa chỉ trình duyệt, hỗ trợ **Splash Screen** Android 12+.
-- **Kéo xuống để làm mới** (`SwipeRefreshLayout`) chỉ kích hoạt khi cuộn lên đầu trang.
-- **Tải tệp lên** (`.docx`, `.pdf`, `.txt`) từ bộ nhớ điện thoại vào Rà soát hợp đồng / So sánh phiên bản.
-- **Tải tệp xuống** (`.docx`, `.pdf`) trực tiếp vào thư mục `Downloads` của Android.
-- **Nút Back vật lý** điều hướng mượt trong lịch sử trang, bấm 2 lần ở trang gốc để thoát.
-- **Màn hình ngoại tuyến** thân thiện khi mất Wi-Fi/4G kèm nút thử kết nối lại.
-- Mở liên kết ngoài (`zalo.me`, `chinhphu.vn`, `mailto:`) bằng ứng dụng hệ thống tương ứng.
-
-## Cách lấy file `.apk` tự động bằng GitHub Actions (Miễn phí, không cần cài Android Studio)
-1. Tạo 1 repository mới trên GitHub (ví dụ: `nlaws-android`).
-2. Giải nén toàn bộ thư mục này và đẩy mã nguồn lên nhánh `main` (đảm bảo có tệp `.github/workflows/build-android-apk.yml`).
-3. Vào tab **Actions** trên GitHub → chọn workflow **Build NLaws Android APK** (nếu chưa tự chạy thì bấm **Run workflow**).
-4. Chờ khoảng 1–2 phút cho biểu tượng chuyển xanh → kéo xuống mục **Artifacts** → tải **NLaws-Android-APK** về, giải nén lấy file `app-debug.apk` và cài trực tiếp lên điện thoại Android!
+## Tự động đóng gói APK & AAB có chữ ký số trên GitHub Actions
+1. Tạo repository mới trên GitHub (ví dụ `nlaws-android`) và đẩy mã nguồn lên nhánh `main`.
+2. Vào **Settings → Secrets and variables → Actions → New repository secret** và thêm 4 biến từ gói `nlaws-signing-kit.zip` (không đưa file `.jks` lên Git):
+   - `ANDROID_KEYSTORE_BASE64`: nội dung file `keystore-base64.txt`
+   - `ANDROID_KEYSTORE_PASSWORD`: mật khẩu keystore trong `KEYSTORE_CREDENTIALS.txt`
+   - `ANDROID_KEY_ALIAS`: `nlaws-release`
+   - `ANDROID_KEY_PASSWORD`: mật khẩu key trong `KEYSTORE_CREDENTIALS.txt`
+3. Mở tab **Actions**, bấm vào lượt chạy xanh mới nhất (**Build NLaws Android APK & AAB**), kéo xuống cuối trang sẽ thấy mục **Artifacts** chứa `NLaws-Android-Release-APK` và `NLaws-Android-PlayStore-AAB`.
