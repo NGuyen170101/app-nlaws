@@ -34,7 +34,6 @@ jobs:
           mkdir -p "$TMP_DIR"
           unzip -oq "$ZIP_FILE" -d "$TMP_DIR"
 
-          # Tự xử lý nếu file zip có 1 thư mục con bọc ngoài
           SRC_DIR="$TMP_DIR"
           TOP_ENTRIES=( "$TMP_DIR"/* )
           if [ ${#TOP_ENTRIES[@]} -eq 1 ] && [ -d "${TOP_ENTRIES[0]}" ]; then
@@ -44,17 +43,13 @@ jobs:
             fi
           fi
 
-          # Giữ nguyên .github/workflows để GITHUB_TOKEN không bị chặn khi push
           rm -rf "$SRC_DIR/.github" "$SRC_DIR/.git"
-
-          # Dọn mã nguồn cũ trước khi chép bản mới
           rm -rf app assets build.gradle.kts settings.gradle.kts gradle.properties README.md .gitignore
 
           shopt -s dotglob
           cp -r "$SRC_DIR"/* .
           shopt -u dotglob
 
-          # Xóa file .zip sau khi giải nén
           rm -f *.zip
 
           git config user.name "github-actions[bot]"
@@ -125,6 +120,20 @@ jobs:
       - name: Build Debug APK (Fallback khi chưa cài GitHub Secrets)
         if: steps.check_project.outputs.ready == 'true' && steps.decode_keystore.outputs.has_signing != 'true'
         run: gradle assembleDebug --no-daemon
+
+      - name: Publish NLaws.apk to GitHub Releases (link tải trực tiếp cố định)
+        if: steps.check_project.outputs.ready == 'true' && steps.decode_keystore.outputs.has_signing == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk NLaws.apk
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest NLaws.apk --clobber
+          else
+            gh release create latest NLaws.apk \
+              --title "NLaws Android (Bản mới nhất)" \
+              --notes "Ứng dụng Android chính thức của NLaws (https://nlaws.nnetwork.site). Bấm tải tệp NLaws.apk bên dưới để cài trực tiếp trên điện thoại Android."
+          fi
 
       - name: Upload Signed Release APK
         if: steps.check_project.outputs.ready == 'true' && steps.decode_keystore.outputs.has_signing == 'true'
