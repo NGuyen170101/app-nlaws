@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NLaws</string>
+    <string name="offline_title">Không có kết nối mạng</string>
+    <string name="offline_desc">Vui lòng kiểm tra Wi-Fi hoặc 4G/5G rồi thử tải lại nền tảng NLaws.</string>
+    <string name="retry_button">Thử kết nối lại</string>
+    <string name="press_back_again">Bấm quay lại lần nữa để thoát NLaws</string>
+    <string name="download_started">Đang tải tệp xuống thư mục Downloads...</string>
+</resources>

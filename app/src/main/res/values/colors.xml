@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="nlaws_navy">#0D2140</color>
+    <color name="nlaws_blue">#2563EB</color>
+    <color name="nlaws_surface">#F8FAFC</color>
+    <color name="nlaws_white">#FFFFFF</color>
+    <color name="nlaws_text">#0F172A</color>
+    <color name="nlaws_muted">#475569</color>
+</resources>
