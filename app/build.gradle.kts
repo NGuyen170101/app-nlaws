@@ -30,8 +30,8 @@ android {
         applicationId = "site.nnetwork.nlaws"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -85,4 +85,6 @@ dependencies {
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("androidx.activity:activity-ktx:1.9.1")
+    implementation("androidx.browser:browser:1.8.0")
+    implementation("androidx.webkit:webkit:1.11.0")
 }

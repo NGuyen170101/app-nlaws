@@ -1,12 +1,31 @@
-# NLaws Android App (`site.nnetwork.nlaws`)
+# NLaws Android App (`site.nnetwork.nlaws`) — v1.1.0
 
-Ứng dụng Android chính thức cho nền tảng tra cứu & nghiên cứu pháp luật **NLaws** (`https://nlaws.nnetwork.site`) thuộc hệ sinh thái **NNetwork**.
+Ứng dụng Android Hybrid Native chính thức cho nền tảng **NLaws** (`https://nlaws.nnetwork.site`).
 
-## Tự động đóng gói APK & AAB có chữ ký số trên GitHub Actions
-1. Tạo repository mới trên GitHub (ví dụ `nlaws-android`) và đẩy mã nguồn lên nhánh `main`.
-2. Vào **Settings → Secrets and variables → Actions → New repository secret** và thêm 4 biến từ gói `nlaws-signing-kit.zip` (không đưa file `.jks` lên Git):
-   - `ANDROID_KEYSTORE_BASE64`: nội dung file `keystore-base64.txt`
-   - `ANDROID_KEYSTORE_PASSWORD`: mật khẩu keystore trong `KEYSTORE_CREDENTIALS.txt`
-   - `ANDROID_KEY_ALIAS`: `nlaws-release`
-   - `ANDROID_KEY_PASSWORD`: mật khẩu key trong `KEYSTORE_CREDENTIALS.txt`
-3. Mở tab **Actions**, bấm vào lượt chạy xanh mới nhất (**Build NLaws Android APK & AAB**), kéo xuống cuối trang sẽ thấy mục **Artifacts** chứa `NLaws-Android-Release-APK` và `NLaws-Android-PlayStore-AAB`.
+## Cấu trúc mã nguồn
+
+```text
+app/src/main/java/site/nnetwork/nlaws/
+├── NLawsApplication.kt          # Khởi tạo sớm CookieManager & debug flag an toàn
+├── MainActivity.kt              # Splash giữ đến first-paint, Insets, Back thông minh, vòng đời
+├── security/
+│   └── TrustedDomains.kt        # Whitelist HTTPS, chặn scheme nguy hiểm, xác thực nguồn Bridge
+├── nativeui/
+│   ├── NetworkMonitor.kt        # Giám sát mạng realtime (ConnectivityManager.NetworkCallback)
+│   └── FileDownloadHelper.kt    # Tải HTTPS (DownloadManager) + Blob/Base64 DOCX/PDF + FileProvider
+└── webview/
+    ├── NLawsJsBridge.kt         # Cầu nối native: khóa PullToRefresh, Dark Mode, Share, Haptic, Blob
+    ├── NLawsWebViewClient.kt    # Custom Tabs, RenderProcessGone recovery, auto-sync observer
+    └── NLawsWebChromeClient.kt  # FileChooser (PDF/DOCX/ảnh), progress bar, fullscreen video
+```
+
+## Build tự động trên GitHub Actions
+
+1. Tải tệp `nlaws-android-v1.1.0.zip` lên thư mục gốc repository `NGuyen170101/app-nlaws` và commit vào nhánh `main`.
+2. Workflow **Auto Unzip & Build NLaws Android** tự giải nén, build **Signed Release APK (`NLaws.apk`)** + **Play Store `.aab`**, và tự cập nhật lên Release `latest`.
+3. Nút **Android (.apk)** trên web `nlaws.nnetwork.site` tự động phục vụ bản mới nhất qua `/api/download-android`.
+
+## Build cục bộ bằng Android Studio
+
+- Mở thư mục dự án bằng Android Studio (JDK 17, Gradle 8.7, Android SDK 34).
+- Chạy `./gradlew assembleDebug` để kiểm thử hoặc `./gradlew assembleRelease` (cần `keystore.properties`) để phát hành.
