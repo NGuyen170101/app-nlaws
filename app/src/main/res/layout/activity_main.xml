@@ -47,7 +47,7 @@
         android:textStyle="bold"
         android:visibility="gone" />
 
-    <!-- Seamless Zalo-principle splash overlay: exact #030619 bg + royal-blue silk glow + transparent white emblem -->
+    <!-- Seamless Zalo-principle splash overlay: logo pinned at EXACT screen center (0px shift vs Android 12+ OS splash) -->
     <FrameLayout
         android:id="@+id/splashOverlay"
         android:layout_width="match_parent"
@@ -65,59 +65,54 @@
             android:alpha="0"
             android:background="@drawable/nluatso_splash_ribbon_glow" />
 
+        <!-- Synced radial halo pinned at exact screen center -->
+        <View
+            android:id="@+id/splashGlow"
+            android:layout_width="224dp"
+            android:layout_height="224dp"
+            android:layout_gravity="center"
+            android:alpha="0"
+            android:background="@drawable/nluatso_splash_glow"
+            android:scaleX="0.82"
+            android:scaleY="0.82" />
+
+        <!-- Transparent pure-white emblem pinned at EXACT screen center (matches Android 12+ splash icon 1:1) -->
+        <ImageView
+            android:id="@+id/splashLogo"
+            android:layout_width="152dp"
+            android:layout_height="152dp"
+            android:layout_gravity="center"
+            android:alpha="1"
+            android:contentDescription="@string/app_name"
+            android:scaleX="1.0"
+            android:scaleY="1.0"
+            android:src="@drawable/nluatso_splash_emblem" />
+
+        <!-- Bottom brand wordmark & subtle spinner (decoupled from center so logo NEVER shifts vertically) -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="68dp"
             android:gravity="center"
-            android:orientation="vertical"
-            android:padding="24dp">
-
-            <FrameLayout
-                android:layout_width="196dp"
-                android:layout_height="196dp">
-
-                <!-- Synced radial halo pulse behind emblem -->
-                <View
-                    android:id="@+id/splashGlow"
-                    android:layout_width="196dp"
-                    android:layout_height="196dp"
-                    android:layout_gravity="center"
-                    android:alpha="0"
-                    android:background="@drawable/nluatso_splash_glow"
-                    android:scaleX="0.72"
-                    android:scaleY="0.72" />
-
-                <!-- Transparent pure-white emblem (0ms seamless handoff from OS splash) -->
-                <ImageView
-                    android:id="@+id/splashLogo"
-                    android:layout_width="124dp"
-                    android:layout_height="124dp"
-                    android:layout_gravity="center"
-                    android:alpha="1"
-                    android:contentDescription="@string/app_name"
-                    android:scaleX="0.94"
-                    android:scaleY="0.94"
-                    android:src="@drawable/nluatso_splash_emblem" />
-            </FrameLayout>
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/splashTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
                 android:alpha="0"
                 android:letterSpacing="0.03"
                 android:text="@string/app_name"
                 android:textColor="@color/nlaws_white"
-                android:textSize="23sp"
+                android:textSize="22sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/splashSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="5dp"
                 android:alpha="0"
                 android:gravity="center"
                 android:text="@string/splash_tagline"
@@ -127,9 +122,9 @@
             <ProgressBar
                 android:id="@+id/splashSpinner"
                 style="?android:attr/progressBarStyleSmall"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_marginTop="24dp"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginTop="18dp"
                 android:indeterminate="true"
                 android:indeterminateTint="@color/nlaws_primary" />
 

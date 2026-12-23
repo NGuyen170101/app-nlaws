@@ -101,6 +101,10 @@ class MainActivity : AppCompatActivity(),
         val splashScreen = installSplashScreen()
         // Hand off immediately to our animated N Luật số logo zoom-in overlay (eliminates black screen gap)
         splashScreen.setKeepOnScreenCondition { false }
+        // Remove OS splash immediately on frame 0 so our pixel-aligned splashOverlay takes over with ZERO double-emblem ghosting
+        splashScreen.setOnExitAnimationListener { splashScreenView ->
+            splashScreenView.remove()
+        }
 
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -170,8 +174,8 @@ class MainActivity : AppCompatActivity(),
         splashOverlay.alpha = 1f
 
         // 1. Seamless handoff from Android 12+ system splash: emblem gently springs 0.94 -> 1.0 (no flicker)
-        val logoScaleX = ObjectAnimator.ofFloat(splashLogo, View.SCALE_X, 0.94f, 1.0f)
-        val logoScaleY = ObjectAnimator.ofFloat(splashLogo, View.SCALE_Y, 0.94f, 1.0f)
+        val logoScaleX = ObjectAnimator.ofFloat(splashLogo, View.SCALE_X, 1.0f, 1.03f, 1.0f)
+        val logoScaleY = ObjectAnimator.ofFloat(splashLogo, View.SCALE_Y, 1.0f, 1.03f, 1.0f)
         val glowScaleX = ObjectAnimator.ofFloat(splashGlow, View.SCALE_X, 0.72f, 1.08f)
         val glowScaleY = ObjectAnimator.ofFloat(splashGlow, View.SCALE_Y, 0.72f, 1.08f)
         val glowAlpha = ObjectAnimator.ofFloat(splashGlow, View.ALPHA, 0f, 0.95f)
