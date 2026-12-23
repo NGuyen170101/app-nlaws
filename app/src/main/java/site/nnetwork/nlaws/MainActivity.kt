@@ -1,15 +1,20 @@
 package site.nnetwork.nlaws
 
+import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.animation.AccelerateInterpolator
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -17,6 +22,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -54,17 +60,24 @@ class MainActivity : AppCompatActivity(),
     private lateinit var swipeRefresh: SwipeRefreshLayout
     private lateinit var progressBar: ProgressBar
     private lateinit var networkBanner: TextView
+    private lateinit var splashOverlay: LinearLayout
+    private lateinit var splashLogo: ImageView
+    private lateinit var splashTitle: TextView
+    private lateinit var splashSubtitle: TextView
     private lateinit var fullscreenContainer: FrameLayout
     private lateinit var offlineView: LinearLayout
     private lateinit var retryButton: Button
 
     private lateinit var networkMonitor: NetworkMonitor
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val splashTimeoutRunnable = Runnable { dismissSplashOverlay() }
 
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var customFullscreenView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
 
     private var isFirstFrameReady = false
+    private var isSplashDismissed = false
     private var launchTimestampMs = 0L
     private var isPullToRefreshAllowed = true
     private var lastBackPressedAt = 0L
@@ -82,17 +95,8 @@ class MainActivity : AppCompatActivity(),
     override fun onCreate(savedInstanceState: Bundle?) {
         launchTimestampMs = SystemClock.elapsedRealtime()
         val splashScreen = installSplashScreen()
-        splashScreen.setKeepOnScreenCondition {
-            !isFirstFrameReady && (SystemClock.elapsedRealtime() - launchTimestampMs) < 1800L
-        }
-        splashScreen.setOnExitAnimationListener { splashProvider ->
-            val fadeOut = ObjectAnimator.ofFloat(splashProvider.view, View.ALPHA, 1f, 0f).apply {
-                duration = 220L
-                interpolator = AccelerateInterpolator()
-                doOnEnd { splashProvider.remove() }
-            }
-            fadeOut.start()
-        }
+        // Hand off immediately to our animated N Luật số logo zoom-in overlay (eliminates black screen gap)
+        splashScreen.setKeepOnScreenCondition { false }
 
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -102,6 +106,10 @@ class MainActivity : AppCompatActivity(),
         swipeRefresh = findViewById(R.id.swipeRefresh)
         progressBar = findViewById(R.id.progressBar)
         networkBanner = findViewById(R.id.networkBanner)
+        splashOverlay = findViewById(R.id.splashOverlay)
+        splashLogo = findViewById(R.id.splashLogo)
+        splashTitle = findViewById(R.id.splashTitle)
+        splashSubtitle = findViewById(R.id.splashSubtitle)
         fullscreenContainer = findViewById(R.id.fullscreenContainer)
         offlineView = findViewById(R.id.offlineView)
         retryButton = findViewById(R.id.retryButton)
@@ -132,8 +140,12 @@ class MainActivity : AppCompatActivity(),
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState)
             isFirstFrameReady = true
+            isSplashDismissed = true
+            splashOverlay.visibility = View.GONE
         } else {
-            // Tận dụng cache nếu mở app khi mạng yếu/offline thay vì chặn cứng màn hình lỗi
+            startSplashZoomInAnimation()
+            mainHandler.postDelayed(splashTimeoutRunnable, 4500L)
+
             val online = networkMonitor.isOnline()
             webView.settings.cacheMode = if (online) {
                 WebSettings.LOAD_DEFAULT
@@ -144,6 +156,64 @@ class MainActivity : AppCompatActivity(),
                 networkBanner.visibility = View.VISIBLE
             }
             webView.loadUrl(initialUrl)
+        }
+    }
+
+    private fun startSplashZoomInAnimation() {
+        splashOverlay.visibility = View.VISIBLE
+        splashOverlay.alpha = 1f
+
+        val logoScaleX = ObjectAnimator.ofFloat(splashLogo, View.SCALE_X, 0.52f, 1.0f)
+        val logoScaleY = ObjectAnimator.ofFloat(splashLogo, View.SCALE_Y, 0.52f, 1.0f)
+        val logoAlpha = ObjectAnimator.ofFloat(splashLogo, View.ALPHA, 0f, 1f)
+
+        AnimatorSet().apply {
+            playTogether(logoScaleX, logoScaleY, logoAlpha)
+            duration = 460L
+            interpolator = OvershootInterpolator(1.35f)
+            start()
+        }
+
+        val titleAlpha = ObjectAnimator.ofFloat(splashTitle, View.ALPHA, 0f, 1f)
+        val titleSlide = ObjectAnimator.ofFloat(splashTitle, View.TRANSLATION_Y, 18f, 0f)
+        val subAlpha = ObjectAnimator.ofFloat(splashSubtitle, View.ALPHA, 0f, 1f)
+        val subSlide = ObjectAnimator.ofFloat(splashSubtitle, View.TRANSLATION_Y, 18f, 0f)
+
+        AnimatorSet().apply {
+            playTogether(titleAlpha, titleSlide, subAlpha, subSlide)
+            startDelay = 130L
+            duration = 320L
+            interpolator = DecelerateInterpolator()
+            start()
+        }
+    }
+
+    private fun scheduleSplashDismiss() {
+        if (isSplashDismissed) return
+        val elapsed = SystemClock.elapsedRealtime() - launchTimestampMs
+        val minDisplayMs = 540L
+        val delay = (minDisplayMs - elapsed).coerceAtLeast(0L)
+        mainHandler.removeCallbacks(splashTimeoutRunnable)
+        mainHandler.postDelayed({ dismissSplashOverlay() }, delay)
+    }
+
+    private fun dismissSplashOverlay() {
+        if (isSplashDismissed || isFinishing || isDestroyed) return
+        isSplashDismissed = true
+        mainHandler.removeCallbacks(splashTimeoutRunnable)
+
+        val fadeOut = ObjectAnimator.ofFloat(splashOverlay, View.ALPHA, splashOverlay.alpha, 0f)
+        val zoomX = ObjectAnimator.ofFloat(splashLogo, View.SCALE_X, splashLogo.scaleX, 1.14f)
+        val zoomY = ObjectAnimator.ofFloat(splashLogo, View.SCALE_Y, splashLogo.scaleY, 1.14f)
+
+        AnimatorSet().apply {
+            playTogether(fadeOut, zoomX, zoomY)
+            duration = 260L
+            interpolator = AccelerateInterpolator()
+            doOnEnd {
+                splashOverlay.visibility = View.GONE
+            }
+            start()
         }
     }
 
@@ -173,6 +243,7 @@ class MainActivity : AppCompatActivity(),
     }
 
     override fun onDestroy() {
+        mainHandler.removeCallbacksAndMessages(null)
         filePathCallback?.onReceiveValue(null)
         filePathCallback = null
         webView.removeJavascriptInterface("AndroidBridge")
@@ -236,11 +307,17 @@ class MainActivity : AppCompatActivity(),
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun setupWebView() {
+        // Hardware-accelerated rendering + native Android 12+ elastic spring overscroll
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        webView.overScrollMode = View.OVER_SCROLL_ALWAYS
+        webView.isVerticalScrollBarEnabled = false
+        webView.isHorizontalScrollBarEnabled = false
+        webView.setBackgroundColor(ContextCompat.getColor(this, R.color.nlaws_splash_bg))
+
         val settings = webView.settings
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
         settings.databaseEnabled = true
-        // Bảo mật: tắt truy cập file hệ thống vì ứng dụng chỉ tải HTTPS tin cậy
         settings.allowFileAccess = false
         settings.allowContentAccess = true
         settings.loadWithOverviewMode = true
@@ -251,7 +328,7 @@ class MainActivity : AppCompatActivity(),
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         settings.mediaPlaybackRequiresUserGesture = false
         settings.javaScriptCanOpenWindowsAutomatically = false
-        settings.userAgentString = "${settings.userAgentString} NLawsAndroid/1.1"
+        settings.userAgentString = "${settings.userAgentString} NLawsAndroid/2.0 NLuatSo/vN02"
 
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
@@ -305,7 +382,6 @@ class MainActivity : AppCompatActivity(),
                     onExitFullscreen()
                     return
                 }
-                // Ưu tiên đóng Modal/Drawer đang mở trên giao diện web trước khi lùi trang
                 if (!isPullToRefreshAllowed) {
                     webView.evaluateJavascript(
                         "(function(){window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return true;})();",
@@ -383,14 +459,19 @@ class MainActivity : AppCompatActivity(),
 
     override fun onPageLoadStarted() {
         offlineView.visibility = View.GONE
-        progressBar.visibility = View.VISIBLE
+        if (isSplashDismissed) {
+            progressBar.visibility = View.VISIBLE
+        }
     }
 
     override fun onFirstFrameCommitted() {
         isFirstFrameReady = true
+        scheduleSplashDismiss()
     }
 
     override fun onPageLoadFinished(url: String?) {
+        isFirstFrameReady = true
+        scheduleSplashDismiss()
         if (!url.isNullOrBlank() && TrustedDomains.isAllowedBridgeOrigin(url)) {
             lastLoadedUrl = url
         }
@@ -400,6 +481,7 @@ class MainActivity : AppCompatActivity(),
 
     override fun onMainFrameNetworkError() {
         isFirstFrameReady = true
+        dismissSplashOverlay()
         progressBar.visibility = View.GONE
         swipeRefresh.isRefreshing = false
         if (!networkMonitor.isOnline()) {
@@ -428,7 +510,6 @@ class MainActivity : AppCompatActivity(),
     }
 
     override fun onRendererCrashed() {
-        // Phục hồi mượt nếu Chromium renderer bị hệ điều hành thu hồi RAM ở nền
         if (!isFinishing && !isDestroyed) {
             recreate()
         }
@@ -438,7 +519,9 @@ class MainActivity : AppCompatActivity(),
 
     override fun onLoadProgressChanged(progress: Int) {
         progressBar.progress = progress
-        progressBar.visibility = if (progress in 1..99) View.VISIBLE else View.GONE
+        if (isSplashDismissed) {
+            progressBar.visibility = if (progress in 1..99) View.VISIBLE else View.GONE
+        }
     }
 
     override fun onLaunchFileChooser(intent: Intent, callback: ValueCallback<Array<Uri>>) {

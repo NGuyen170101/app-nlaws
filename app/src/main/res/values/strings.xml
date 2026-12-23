@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">NLaws</string>
+    <string name="app_name">N Luật số</string>
+    <string name="splash_tagline">Pháp luật trong kỷ nguyên số.</string>
     <string name="offline_title">Không có kết nối mạng</string>
-    <string name="offline_desc">Vui lòng kiểm tra Wi-Fi hoặc 4G/5G rồi thử tải lại nền tảng NLaws.</string>
+    <string name="offline_desc">Vui lòng kiểm tra Wi-Fi hoặc 4G/5G rồi thử tải lại nền tảng N Luật số.</string>
     <string name="offline_banner">Đang mất kết nối mạng — Hiển thị dữ liệu đã lưu nếu có</string>
     <string name="online_restored">Đã kết nối lại mạng</string>
     <string name="retry_button">Thử kết nối lại</string>
-    <string name="press_back_again">Bấm quay lại lần nữa để thoát NLaws</string>
+    <string name="press_back_again">Bấm quay lại lần nữa để thoát N Luật số</string>
     <string name="download_started">Đang tải tệp xuống thư mục Downloads...</string>
     <string name="download_saved">Đã lưu tệp vào thư mục Downloads</string>
     <string name="download_failed">Không thể tải tệp. Vui lòng thử lại.</string>

@@ -3,7 +3,7 @@
     android:id="@+id/rootContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/nlaws_surface">
+    android:background="@color/nlaws_splash_bg">
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipeRefresh"
@@ -14,7 +14,8 @@
             android:id="@+id/webView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:overScrollMode="never" />
+            android:overScrollMode="always"
+            android:scrollbars="none" />
 
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
@@ -46,6 +47,63 @@
         android:textStyle="bold"
         android:visibility="gone" />
 
+    <!-- Native animated logo zoom-in splash overlay (replaces blank dark screen while loading) -->
+    <LinearLayout
+        android:id="@+id/splashOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/nlaws_splash_bg"
+        android:clickable="true"
+        android:elevation="20dp"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp">
+
+        <ImageView
+            android:id="@+id/splashLogo"
+            android:layout_width="112dp"
+            android:layout_height="112dp"
+            android:alpha="0"
+            android:contentDescription="@string/app_name"
+            android:scaleX="0.52"
+            android:scaleY="0.52"
+            android:src="@drawable/nluatso_splash_logo" />
+
+        <TextView
+            android:id="@+id/splashTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:alpha="0"
+            android:letterSpacing="0.02"
+            android:text="@string/app_name"
+            android:textColor="@color/nlaws_white"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/splashSubtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:alpha="0"
+            android:gravity="center"
+            android:text="@string/splash_tagline"
+            android:textColor="@color/nluatso_splash_sub"
+            android:textSize="13sp" />
+
+        <ProgressBar
+            android:id="@+id/splashSpinner"
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_marginTop="24dp"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/nlaws_blue" />
+
+    </LinearLayout>
+
     <!-- Fullscreen custom view container (embedded videos) -->
     <FrameLayout
         android:id="@+id/fullscreenContainer"
@@ -69,7 +127,7 @@
             android:layout_width="64dp"
             android:layout_height="64dp"
             android:contentDescription="@string/app_name"
-            android:src="@mipmap/ic_launcher_round" />
+            android:src="@drawable/nluatso_splash_logo" />
 
         <TextView
             android:layout_width="wrap_content"
