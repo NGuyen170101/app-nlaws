@@ -2,6 +2,7 @@ package site.nnetwork.nlaws
 
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -60,10 +61,13 @@ class MainActivity : AppCompatActivity(),
     private lateinit var swipeRefresh: SwipeRefreshLayout
     private lateinit var progressBar: ProgressBar
     private lateinit var networkBanner: TextView
-    private lateinit var splashOverlay: LinearLayout
+    private lateinit var splashOverlay: FrameLayout
+    private lateinit var splashRibbonGlow: View
+    private lateinit var splashGlow: View
     private lateinit var splashLogo: ImageView
     private lateinit var splashTitle: TextView
     private lateinit var splashSubtitle: TextView
+    private var splashPulseAnimator: AnimatorSet? = null
     private lateinit var fullscreenContainer: FrameLayout
     private lateinit var offlineView: LinearLayout
     private lateinit var retryButton: Button
@@ -107,6 +111,8 @@ class MainActivity : AppCompatActivity(),
         progressBar = findViewById(R.id.progressBar)
         networkBanner = findViewById(R.id.networkBanner)
         splashOverlay = findViewById(R.id.splashOverlay)
+        splashRibbonGlow = findViewById(R.id.splashRibbonGlow)
+        splashGlow = findViewById(R.id.splashGlow)
         splashLogo = findViewById(R.id.splashLogo)
         splashTitle = findViewById(R.id.splashTitle)
         splashSubtitle = findViewById(R.id.splashSubtitle)
@@ -163,26 +169,64 @@ class MainActivity : AppCompatActivity(),
         splashOverlay.visibility = View.VISIBLE
         splashOverlay.alpha = 1f
 
-        val logoScaleX = ObjectAnimator.ofFloat(splashLogo, View.SCALE_X, 0.52f, 1.0f)
-        val logoScaleY = ObjectAnimator.ofFloat(splashLogo, View.SCALE_Y, 0.52f, 1.0f)
-        val logoAlpha = ObjectAnimator.ofFloat(splashLogo, View.ALPHA, 0f, 1f)
+        // 1. Seamless handoff from Android 12+ system splash: emblem gently springs 0.94 -> 1.0 (no flicker)
+        val logoScaleX = ObjectAnimator.ofFloat(splashLogo, View.SCALE_X, 0.94f, 1.0f)
+        val logoScaleY = ObjectAnimator.ofFloat(splashLogo, View.SCALE_Y, 0.94f, 1.0f)
+        val glowScaleX = ObjectAnimator.ofFloat(splashGlow, View.SCALE_X, 0.72f, 1.08f)
+        val glowScaleY = ObjectAnimator.ofFloat(splashGlow, View.SCALE_Y, 0.72f, 1.08f)
+        val glowAlpha = ObjectAnimator.ofFloat(splashGlow, View.ALPHA, 0f, 0.95f)
+        val ribbonAlpha = ObjectAnimator.ofFloat(splashRibbonGlow, View.ALPHA, 0f, 0.92f)
 
         AnimatorSet().apply {
-            playTogether(logoScaleX, logoScaleY, logoAlpha)
-            duration = 460L
-            interpolator = OvershootInterpolator(1.35f)
+            playTogether(logoScaleX, logoScaleY, glowScaleX, glowScaleY, glowAlpha, ribbonAlpha)
+            duration = 420L
+            interpolator = OvershootInterpolator(1.08f)
+            doOnEnd {
+                if (!isSplashDismissed) startSplashBreathingPulse()
+            }
             start()
         }
 
+        // 2. Wordmark & tagline slide up smoothly right beneath the emblem
         val titleAlpha = ObjectAnimator.ofFloat(splashTitle, View.ALPHA, 0f, 1f)
-        val titleSlide = ObjectAnimator.ofFloat(splashTitle, View.TRANSLATION_Y, 18f, 0f)
+        val titleSlide = ObjectAnimator.ofFloat(splashTitle, View.TRANSLATION_Y, 16f, 0f)
         val subAlpha = ObjectAnimator.ofFloat(splashSubtitle, View.ALPHA, 0f, 1f)
-        val subSlide = ObjectAnimator.ofFloat(splashSubtitle, View.TRANSLATION_Y, 18f, 0f)
+        val subSlide = ObjectAnimator.ofFloat(splashSubtitle, View.TRANSLATION_Y, 16f, 0f)
 
         AnimatorSet().apply {
             playTogether(titleAlpha, titleSlide, subAlpha, subSlide)
-            startDelay = 130L
-            duration = 320L
+            startDelay = 90L
+            duration = 300L
+            interpolator = DecelerateInterpolator()
+            start()
+        }
+    }
+
+    private fun startSplashBreathingPulse() {
+        splashPulseAnimator?.cancel()
+        val pulseLogoX = ObjectAnimator.ofFloat(splashLogo, View.SCALE_X, 1.0f, 1.045f).apply {
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+        }
+        val pulseLogoY = ObjectAnimator.ofFloat(splashLogo, View.SCALE_Y, 1.0f, 1.045f).apply {
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+        }
+        val pulseGlowX = ObjectAnimator.ofFloat(splashGlow, View.SCALE_X, 1.08f, 1.22f).apply {
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+        }
+        val pulseGlowY = ObjectAnimator.ofFloat(splashGlow, View.SCALE_Y, 1.08f, 1.22f).apply {
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+        }
+        val pulseGlowAlpha = ObjectAnimator.ofFloat(splashGlow, View.ALPHA, 0.95f, 0.52f).apply {
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+        }
+        splashPulseAnimator = AnimatorSet().apply {
+            playTogether(pulseLogoX, pulseLogoY, pulseGlowX, pulseGlowY, pulseGlowAlpha)
+            duration = 950L
             interpolator = DecelerateInterpolator()
             start()
         }
@@ -201,15 +245,19 @@ class MainActivity : AppCompatActivity(),
         if (isSplashDismissed || isFinishing || isDestroyed) return
         isSplashDismissed = true
         mainHandler.removeCallbacks(splashTimeoutRunnable)
+        splashPulseAnimator?.cancel()
+        splashPulseAnimator = null
 
         val fadeOut = ObjectAnimator.ofFloat(splashOverlay, View.ALPHA, splashOverlay.alpha, 0f)
-        val zoomX = ObjectAnimator.ofFloat(splashLogo, View.SCALE_X, splashLogo.scaleX, 1.14f)
-        val zoomY = ObjectAnimator.ofFloat(splashLogo, View.SCALE_Y, splashLogo.scaleY, 1.14f)
+        val zoomX = ObjectAnimator.ofFloat(splashLogo, View.SCALE_X, splashLogo.scaleX, 1.22f)
+        val zoomY = ObjectAnimator.ofFloat(splashLogo, View.SCALE_Y, splashLogo.scaleY, 1.22f)
+        val glowZoomX = ObjectAnimator.ofFloat(splashGlow, View.SCALE_X, splashGlow.scaleX, 1.45f)
+        val glowZoomY = ObjectAnimator.ofFloat(splashGlow, View.SCALE_Y, splashGlow.scaleY, 1.45f)
 
         AnimatorSet().apply {
-            playTogether(fadeOut, zoomX, zoomY)
-            duration = 260L
-            interpolator = AccelerateInterpolator()
+            playTogether(fadeOut, zoomX, zoomY, glowZoomX, glowZoomY)
+            duration = 280L
+            interpolator = DecelerateInterpolator()
             doOnEnd {
                 splashOverlay.visibility = View.GONE
             }

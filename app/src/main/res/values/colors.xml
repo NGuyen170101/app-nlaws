@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="nlaws_primary">#0EA5E9</color>
-    <color name="nlaws_primary_dark">#071326</color>
-    <color name="nlaws_blue">#0EA5E9</color>
-    <color name="nlaws_navy">#071326</color>
+    <color name="nlaws_primary_dark">#030619</color>
+    <color name="nlaws_blue">#1D4ED8</color>
+    <color name="nlaws_navy">#030619</color>
     <color name="nlaws_surface">#F8FAFC</color>
     <color name="nlaws_surface_dark">#0B0E14</color>
     <color name="nlaws_white">#FFFFFF</color>
     <color name="nlaws_text">#0F172A</color>
     <color name="nlaws_muted">#64748B</color>
-    <color name="nlaws_splash_bg">#071326</color>
+    <color name="nlaws_splash_bg">#030619</color>
+    <color name="nluatso_ribbon_blue">#1245AE</color>
     <color name="nluatso_splash_sub">#93C5FD</color>
     <color name="nlaws_banner_offline">#B91C1C</color>
 </resources>

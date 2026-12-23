@@ -4,13 +4,14 @@
         <item name="colorPrimary">@color/nlaws_primary</item>
         <item name="colorPrimaryDark">@color/nlaws_primary_dark</item>
         <item name="android:statusBarColor">@color/nlaws_primary_dark</item>
-        <item name="android:navigationBarColor">@color/nlaws_surface</item>
+        <item name="android:navigationBarColor">@color/nlaws_splash_bg</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/nlaws_splash_bg</item>
     </style>
 
     <style name="Theme.NLaws.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/nlaws_splash_bg</item>
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/nluatso_splash_emblem_inset</item>
         <item name="postSplashScreenTheme">@style/Theme.NLaws</item>
     </style>
 </resources>
