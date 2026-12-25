@@ -30,8 +30,8 @@ android {
         applicationId = "site.nnetwork.nlaws"
         minSdk = 26
         targetSdk = 34
-        versionCode = 7
-        versionName = "2.1.1"
+        versionCode = 8
+        versionName = "2.1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

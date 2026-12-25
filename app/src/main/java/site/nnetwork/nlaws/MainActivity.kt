@@ -83,7 +83,7 @@ class MainActivity : AppCompatActivity(),
     private var isFirstFrameReady = false
     private var isSplashDismissed = false
     private var launchTimestampMs = 0L
-    private var isPullToRefreshAllowed = true
+    private var isWebModalOpen = false
     private var lastBackPressedAt = 0L
     private var lastLoadedUrl: String = TrustedDomains.HOME_URL
 
@@ -361,7 +361,7 @@ class MainActivity : AppCompatActivity(),
     private fun setupWebView() {
         // Hardware-accelerated rendering + native Android 12+ elastic spring overscroll
         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
-        webView.overScrollMode = View.OVER_SCROLL_ALWAYS
+        webView.overScrollMode = View.OVER_SCROLL_NEVER
         webView.isVerticalScrollBarEnabled = false
         webView.isHorizontalScrollBarEnabled = false
         webView.setBackgroundColor(ContextCompat.getColor(this, R.color.nlaws_splash_bg))
@@ -380,7 +380,7 @@ class MainActivity : AppCompatActivity(),
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         settings.mediaPlaybackRequiresUserGesture = false
         settings.javaScriptCanOpenWindowsAutomatically = false
-        settings.userAgentString = "${settings.userAgentString} NLawsAndroid/2.0 NLuatSo/vN02"
+        settings.userAgentString = "${settings.userAgentString} NLawsAndroid/2.1.2 NLuatSo/vN05"
 
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
@@ -407,23 +407,12 @@ class MainActivity : AppCompatActivity(),
     }
 
     private fun setupSwipeRefresh() {
-        swipeRefresh.setColorSchemeResources(R.color.nlaws_blue, R.color.nlaws_navy)
-        swipeRefresh.setOnChildScrollUpCallback { _, _ ->
-            !isPullToRefreshAllowed || webView.scrollY > 0
-        }
+        // Permanently disable native SwipeRefreshLayout so scrolling inside web modals/sheets/lists never triggers accidental reload
+        swipeRefresh.isEnabled = false
+        swipeRefresh.isRefreshing = false
+        swipeRefresh.setOnChildScrollUpCallback { _, _ -> true }
         swipeRefresh.setOnRefreshListener {
-            if (!isPullToRefreshAllowed) {
-                swipeRefresh.isRefreshing = false
-                return@setOnRefreshListener
-            }
-            if (networkMonitor.isOnline()) {
-                webView.settings.cacheMode = WebSettings.LOAD_DEFAULT
-                webView.reload()
-            } else {
-                swipeRefresh.isRefreshing = false
-                networkBanner.visibility = View.VISIBLE
-                Toast.makeText(this, getString(R.string.offline_title), Toast.LENGTH_SHORT).show()
-            }
+            swipeRefresh.isRefreshing = false
         }
     }
 
@@ -434,7 +423,7 @@ class MainActivity : AppCompatActivity(),
                     onExitFullscreen()
                     return
                 }
-                if (!isPullToRefreshAllowed) {
+                if (isWebModalOpen) {
                     webView.evaluateJavascript(
                         "(function(){window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return true;})();",
                         null
@@ -463,9 +452,9 @@ class MainActivity : AppCompatActivity(),
     // --- NLawsBridgeHost ---
 
     override fun onPullToRefreshEnabledChanged(enabled: Boolean) {
-        isPullToRefreshAllowed = enabled
-        swipeRefresh.isEnabled = enabled
-        if (!enabled && swipeRefresh.isRefreshing) {
+        isWebModalOpen = !enabled
+        swipeRefresh.isEnabled = false
+        if (swipeRefresh.isRefreshing) {
             swipeRefresh.isRefreshing = false
         }
     }
@@ -602,7 +591,7 @@ class MainActivity : AppCompatActivity(),
         customViewCallback?.onCustomViewHidden()
         customViewCallback = null
         fullscreenContainer.visibility = View.GONE
-        swipeRefresh.isEnabled = isPullToRefreshAllowed
+        swipeRefresh.isEnabled = false
     }
 
     private fun openExternalUri(uri: Uri) {
