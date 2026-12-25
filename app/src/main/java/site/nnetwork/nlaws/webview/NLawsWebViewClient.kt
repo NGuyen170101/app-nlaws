@@ -93,13 +93,37 @@ class NLawsWebViewClient(
               var bridge = window.AndroidBridge || window.NLawsAndroid;
               if (!bridge) return;
 
-              function syncModalState() {
+              var modalSyncScheduled = false;
+              function isVisibleModal(el) {
+                if (!el) return false;
+                var st = window.getComputedStyle(el);
+                if (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0') return false;
+                var r = el.getBoundingClientRect();
+                return r.width > 0 && r.height > 0;
+              }
+              function syncModalStateNow() {
+                modalSyncScheduled = false;
                 try {
-                  var isOpen = (document.body && document.body.dataset.nlawsModalOpen === '1') || !!document.querySelector('[role="dialog"], [aria-modal="true"]');
+                  var bodyLocked = (document.body && document.body.dataset.nlawsModalOpen === '1') ||
+                    document.documentElement.classList.contains('nlaws-modal-locked');
+                  var dialogs = document.querySelectorAll('[role="dialog"], [aria-modal="true"]');
+                  var hasVisibleDialog = false;
+                  for (var i = 0; i < dialogs.length; i++) {
+                    if (isVisibleModal(dialogs[i])) {
+                      hasVisibleDialog = true;
+                      break;
+                    }
+                  }
+                  var isOpen = bodyLocked || hasVisibleDialog;
                   if (typeof bridge.setPullToRefreshEnabled === 'function') {
                     bridge.setPullToRefreshEnabled(!isOpen);
                   }
                 } catch (e) {}
+              }
+              function syncModalState() {
+                if (modalSyncScheduled) return;
+                modalSyncScheduled = true;
+                window.requestAnimationFrame(syncModalStateNow);
               }
 
               function syncThemeState() {
@@ -119,9 +143,14 @@ class NLawsWebViewClient(
               try {
                 new MutationObserver(syncModalState).observe(document.body, {
                   attributes: true,
-                  attributeFilter: ['data-nlaws-modal-open', 'style']
+                  attributeFilter: ['data-nlaws-modal-open', 'style'],
+                  childList: true,
+                  subtree: true
                 });
-                new MutationObserver(syncThemeState).observe(document.documentElement, {
+                new MutationObserver(function() {
+                  syncThemeState();
+                  syncModalState();
+                }).observe(document.documentElement, {
                   attributes: true,
                   attributeFilter: ['class']
                 });

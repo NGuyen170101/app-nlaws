@@ -380,7 +380,7 @@ class MainActivity : AppCompatActivity(),
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         settings.mediaPlaybackRequiresUserGesture = false
         settings.javaScriptCanOpenWindowsAutomatically = false
-        settings.userAgentString = "${settings.userAgentString} NLawsAndroid/2.1.3 NLuatSo/vN05"
+        settings.userAgentString = "${settings.userAgentString} NLawsAndroid/2.1.4 NLuatSo/vN2.01"
 
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
@@ -408,6 +408,9 @@ class MainActivity : AppCompatActivity(),
 
     private fun setupSwipeRefresh() {
         swipeRefresh.setColorSchemeResources(R.color.nlaws_blue, R.color.nlaws_navy)
+        val density = resources.displayMetrics.density
+        swipeRefresh.setProgressViewOffset(false, (12 * density).toInt(), (80 * density).toInt())
+        swipeRefresh.setDistanceToTriggerSync((96 * density).toInt())
         swipeRefresh.isEnabled = true
         swipeRefresh.setOnChildScrollUpCallback { _, _ ->
             isWebModalOpen || webView.scrollY > 0

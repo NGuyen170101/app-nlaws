@@ -3,11 +3,13 @@ package site.nnetwork.nlaws.nativeui
 import android.content.Context
 import android.util.AttributeSet
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import kotlin.math.abs
 
 /**
- * Only allows pull-to-refresh gestures that start inside the top header zone (<= 88dp).
+ * Allows pull-to-refresh gestures starting inside the top safe header zone (<= 168dp,
+ * covering the top app bar, page title header, and top tab strip).
  * Any touch/scroll starting in the page body, scrollable lists, or modals/sheets
  * bypasses SwipeRefreshLayout completely so accidental reloads never occur.
  */
@@ -16,7 +18,8 @@ class HeaderOnlySwipeRefreshLayout @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : SwipeRefreshLayout(context, attrs) {
 
-    private val headerZonePx: Float = 88f * resources.displayMetrics.density
+    private val headerZonePx: Float = 168f * resources.displayMetrics.density
+    private val touchSlop: Int = ViewConfiguration.get(context).scaledTouchSlop
     private var allowGestureFromHeader = false
     private var startX = 0f
     private var startY = 0f
@@ -37,7 +40,8 @@ class HeaderOnlySwipeRefreshLayout @JvmOverloads constructor(
                 }
                 val dx = abs(ev.x - startX)
                 val dy = ev.y - startY
-                if (dy <= 0f || dx > dy) {
+                if (dy < -touchSlop || (dx > touchSlop && dx > abs(dy))) {
+                    allowGestureFromHeader = false
                     return false
                 }
             }
