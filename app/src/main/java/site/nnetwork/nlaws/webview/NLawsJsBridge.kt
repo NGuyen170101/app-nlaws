@@ -73,5 +73,5 @@ class NLawsJsBridge(
     }
 
     @JavascriptInterface
-    fun getAppVersion(): String = "2.1.2"
+    fun getAppVersion(): String = "2.1.3"
 }

@@ -380,7 +380,7 @@ class MainActivity : AppCompatActivity(),
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         settings.mediaPlaybackRequiresUserGesture = false
         settings.javaScriptCanOpenWindowsAutomatically = false
-        settings.userAgentString = "${settings.userAgentString} NLawsAndroid/2.1.2 NLuatSo/vN05"
+        settings.userAgentString = "${settings.userAgentString} NLawsAndroid/2.1.3 NLuatSo/vN05"
 
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
@@ -407,12 +407,24 @@ class MainActivity : AppCompatActivity(),
     }
 
     private fun setupSwipeRefresh() {
-        // Permanently disable native SwipeRefreshLayout so scrolling inside web modals/sheets/lists never triggers accidental reload
-        swipeRefresh.isEnabled = false
-        swipeRefresh.isRefreshing = false
-        swipeRefresh.setOnChildScrollUpCallback { _, _ -> true }
+        swipeRefresh.setColorSchemeResources(R.color.nlaws_blue, R.color.nlaws_navy)
+        swipeRefresh.isEnabled = true
+        swipeRefresh.setOnChildScrollUpCallback { _, _ ->
+            isWebModalOpen || webView.scrollY > 0
+        }
         swipeRefresh.setOnRefreshListener {
-            swipeRefresh.isRefreshing = false
+            if (isWebModalOpen) {
+                swipeRefresh.isRefreshing = false
+                return@setOnRefreshListener
+            }
+            if (networkMonitor.isOnline()) {
+                webView.settings.cacheMode = WebSettings.LOAD_DEFAULT
+                webView.reload()
+            } else {
+                swipeRefresh.isRefreshing = false
+                networkBanner.visibility = View.VISIBLE
+                Toast.makeText(this, getString(R.string.offline_title), Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -453,8 +465,8 @@ class MainActivity : AppCompatActivity(),
 
     override fun onPullToRefreshEnabledChanged(enabled: Boolean) {
         isWebModalOpen = !enabled
-        swipeRefresh.isEnabled = false
-        if (swipeRefresh.isRefreshing) {
+        swipeRefresh.isEnabled = enabled
+        if (!enabled && swipeRefresh.isRefreshing) {
             swipeRefresh.isRefreshing = false
         }
     }
@@ -591,7 +603,7 @@ class MainActivity : AppCompatActivity(),
         customViewCallback?.onCustomViewHidden()
         customViewCallback = null
         fullscreenContainer.visibility = View.GONE
-        swipeRefresh.isEnabled = false
+        swipeRefresh.isEnabled = !isWebModalOpen
     }
 
     private fun openExternalUri(uri: Uri) {

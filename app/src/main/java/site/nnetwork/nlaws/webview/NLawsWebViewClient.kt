@@ -95,7 +95,7 @@ class NLawsWebViewClient(
 
               function syncModalState() {
                 try {
-                  var isOpen = document.body && document.body.dataset.nlawsModalOpen === '1';
+                  var isOpen = (document.body && document.body.dataset.nlawsModalOpen === '1') || !!document.querySelector('[role="dialog"], [aria-modal="true"]');
                   if (typeof bridge.setPullToRefreshEnabled === 'function') {
                     bridge.setPullToRefreshEnabled(!isOpen);
                   }
